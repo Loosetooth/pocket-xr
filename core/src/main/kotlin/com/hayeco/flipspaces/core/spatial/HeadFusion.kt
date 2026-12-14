@@ -509,7 +509,7 @@ data class FusionSettings(
     /** Unreleased (magtest2): the hold uses the transposed factory turn from the magnetometer's axes ([updateMag]). */
     val magTranspose: Boolean = true,
     /** Unreleased (magtest3): the hold's turn is measured and logged, never applied (magtest2 turned the view 12 deg the wrong way). */
-    val magMeasureOnly: Boolean = true,
+    val magMeasureOnly: Boolean = false,
     val magMaxGyro: Float = 0.5f,
     val magRefS: Float = 3f,
 ) {
