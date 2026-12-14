@@ -1520,6 +1520,7 @@ object HeadTracker {
     }
 
     /** 1.6.84: magnetometer readings from [MagSideStream], for the head thread to feed the fusion. */
+    @Volatile private var magCaptureNs = Long.MIN_VALUE
     private val magQueue = java.util.concurrent.ConcurrentLinkedQueue<com.hayeco.flipspaces.core.spatial.ImuReport>()
 
     /** The glasses' magnetometer port (seen in our own captures of the phone's connections to the glasses). */
@@ -1650,7 +1651,25 @@ object HeadTracker {
                 if (tapsOn) tapsUnreadable(source, label)
                 rawGyroSource = source.measuresAccel
                 // 1.6.84: the magnetometer's own port's readings, if it is read ([MagSideStream]), on this thread.
-                while (true) fusion.update(magQueue.poll() ?: break)
+                while (true) {
+                    val m = magQueue.poll() ?: break
+                    fusion.update(m)
+                    // Unreleased (magtest3, 13 December 2026): with the yaw hold on, the raw reading and the fusion's
+                    // attitude 5 times a second, so a slow turn in place can be fitted for the true offset and axes.
+                    if (settings.magYaw && m.timestampNs - magCaptureNs >= 200_000_000L) {
+                        if (magCaptureNs == Long.MIN_VALUE) {
+                            val c = settings.magCalibration
+                            Log.i(TAG, "mag capture: start; " + (c?.let {
+                                String.format(java.util.Locale.ROOT, "%s, scale %.4f %.4f %.4f, toGyro w %.5f x %.5f y %.5f z %.5f",
+                                    it.line(), it.scale.x, it.scale.y, it.scale.z, it.toGyro.w, it.toGyro.x, it.toGyro.y, it.toGyro.z)
+                            } ?: "no calibration"))
+                        }
+                        magCaptureNs = m.timestampNs
+                        val a = fusion.attitude
+                        Log.i(TAG, String.format(java.util.Locale.ROOT, "mag capture: t %d raw %.1f %.1f %.1f q %.5f %.5f %.5f %.5f",
+                            m.timestampNs / 1_000_000L, m.mag.x, m.mag.y, m.mag.z, a.w, a.x, a.y, a.z))
+                    }
+                }
                 for (ri in 0 until reports.size) {
                     val r = reports[ri]
                     if (r.type == ImuReportType.MAGNETOMETER) fusion.update(r)

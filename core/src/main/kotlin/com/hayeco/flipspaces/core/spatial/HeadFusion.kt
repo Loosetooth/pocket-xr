@@ -506,6 +506,8 @@ data class FusionSettings(
     val magDipTolDeg: Float = 8f,
     /** Unreleased (magtest2): the hold uses the transposed factory turn from the magnetometer's axes ([updateMag]). */
     val magTranspose: Boolean = true,
+    /** Unreleased (magtest3): the hold's turn is measured and logged, never applied (magtest2 turned the view 12 deg the wrong way). */
+    val magMeasureOnly: Boolean = true,
     val magMaxGyro: Float = 0.5f,
     val magRefS: Float = 3f,
 ) {
@@ -883,6 +885,8 @@ class HeadFusion(var settings: FusionSettings = FusionSettings()) {
         // worn run its dip spread stayed the smaller of the two the whole time (5.0 deg against 8.5), which is the
         // sign of the right way ([MagYaw]); the other way's dip check refused 94 % of readings.
         val turn = magYaw.step(q, if (settings.magTranspose) headT else head, lastOmega, timestampNs, settings) ?: return
+        // Unreleased (magtest3): the hold measures and counts but does not turn the pose, so the capture's attitude is the gyro's own.
+        if (settings.magMeasureOnly) return
         q = (turn * q).normalized()
     }
 
@@ -2397,6 +2401,9 @@ class HeadFusion(var settings: FusionSettings = FusionSettings()) {
     }
 
     /** 0.5.15: in the display's axes: the IMU's orientation and rate turned by the mount ([FusionSettings.mountRollDeg]). */
+    /** Unreleased (magtest3): the fusion's own attitude, before the recenter and the mount, for the magnetometer capture. */
+    val attitude: Quat get() = q
+
     fun pose(timestampNs: Long = lastNs): HeadPose {
         val m = mount()
         // 0.5.55: the same products in one Quat and one Vec3 ([HeadMath]); they made eleven objects every sample.
