@@ -1656,7 +1656,7 @@ object HeadTracker {
                     fusion.update(m)
                     // Unreleased (magtest3, 13 December 2026): with the yaw hold on, the raw reading and the fusion's
                     // attitude 5 times a second, so a slow turn in place can be fitted for the true offset and axes.
-                    if (settings.magYaw && (magCaptureNs == Long.MIN_VALUE || m.timestampNs - magCaptureNs >= 200_000_000L)) {
+                    if (settings.magYaw && (magCaptureNs == Long.MIN_VALUE || m.timestampNs < magCaptureNs || m.timestampNs - magCaptureNs >= 200_000_000L)) {
                         if (magCaptureNs == Long.MIN_VALUE) {
                             val c = settings.magCalibration
                             Log.i(TAG, "mag capture: start; " + (c?.let {
