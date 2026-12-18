@@ -416,6 +416,18 @@ object SpaceSession {
         if (signals.size < 256) signals += signal
     }
 
+    /**
+     * Unreleased (global shortcuts from a key remapper): runs a Space shortcut ([com.hayeco.flipspaces.core.spatial.KeyShortcut]),
+     * the same way for Ctrl+Alt and a letter ([SpaceActivity]) and for another app's broadcast ([ShortcutBroadcasts]).
+     */
+    fun shortcut(k: com.hayeco.flipspaces.core.spatial.KeyShortcut) {
+        if (k == com.hayeco.flipspaces.core.spatial.KeyShortcut.ADJUST_ALL) {
+            submit(PointerSignal.ToggleAllWindows)
+        } else {
+            send(SpaceCommand.Shortcut(k))
+        }
+    }
+
     internal fun publish(snapshot: SpaceSnapshot) {
         _state.value = snapshot
     }

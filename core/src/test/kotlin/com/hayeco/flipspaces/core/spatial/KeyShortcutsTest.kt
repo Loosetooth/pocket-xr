@@ -67,4 +67,33 @@ class KeyShortcutsTest {
         assertEquals("Ctrl+Alt+Left", KeyShortcut.PREVIOUS_WINDOW.keys)
         assertEquals("Ctrl+Alt+Right", KeyShortcut.NEXT_WINDOW.keys)
     }
+
+    /** Unreleased (global shortcuts from a key remapper): the broadcasts people type into Key Mapper or Tasker. */
+    @Test
+    fun eachShortcutHasItsBroadcast() {
+        val expected = mapOf(
+            KeyShortcut.RECENTER to "com.hayeco.flipspaces.action.RECENTER",
+            KeyShortcut.ADJUST_ALL to "com.hayeco.flipspaces.action.ADJUST_ALL",
+            KeyShortcut.ARRANGE to "com.hayeco.flipspaces.action.ARRANGE",
+            KeyShortcut.LAUNCHER to "com.hayeco.flipspaces.action.LAUNCHER",
+            KeyShortcut.CLOSE_WINDOW to "com.hayeco.flipspaces.action.CLOSE_WINDOW",
+            KeyShortcut.PREVIOUS_WINDOW to "com.hayeco.flipspaces.action.PREVIOUS_WINDOW",
+            KeyShortcut.NEXT_WINDOW to "com.hayeco.flipspaces.action.NEXT_WINDOW",
+        )
+        assertEquals(KeyShortcut.entries.toSet(), expected.keys)
+        for ((shortcut, action) in expected) {
+            assertEquals(action, shortcut.action)
+            assertEquals(shortcut, KeyShortcut.forAction(action))
+        }
+    }
+
+    @Test
+    fun otherBroadcastsAreNone() {
+        assertNull(KeyShortcut.forAction(null))
+        assertNull(KeyShortcut.forAction(""))
+        assertNull(KeyShortcut.forAction("com.hayeco.flipspaces.action."))
+        assertNull(KeyShortcut.forAction("com.hayeco.flipspaces.action.recenter"))
+        assertNull(KeyShortcut.forAction("com.hayeco.flipspaces.debug.OPEN"))
+        assertNull(KeyShortcut.forAction("RECENTER"))
+    }
 }

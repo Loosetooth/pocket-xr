@@ -1772,11 +1772,7 @@ class SpaceActivity : Activity() {
         shortcutDown = event.keyCode
         if (event.repeatCount > 0) return true
         Log.i(MODE_TAG, "keyboard shortcut ${shortcut.keys}: ${shortcut.label}")
-        if (shortcut == com.hayeco.flipspaces.core.spatial.KeyShortcut.ADJUST_ALL) {
-            SpaceSession.submit(com.hayeco.flipspaces.core.pointer.PointerSignal.ToggleAllWindows)
-        } else {
-            SpaceSession.send(SpaceCommand.Shortcut(shortcut))
-        }
+        SpaceSession.shortcut(shortcut)
         return true
     }
 

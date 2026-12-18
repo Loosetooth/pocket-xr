@@ -56,6 +56,8 @@ class FlipSpacesApp : Application() {
         com.hayeco.flipspaces.hands.UsbPrompt.register(this)
         // 1.2.10 (Discussion #24): VITURE glasses plugged in, unplugged, and the USB prompt's answer, for the head tracker.
         com.hayeco.flipspaces.spatial.HeadTracker.registerUsbWatch(this)
+        // Unreleased (global shortcuts from a key remapper): other apps' broadcasts for the Space's shortcuts.
+        com.hayeco.flipspaces.spatial.ShortcutBroadcasts.register(this)
         // 0.5.9: settings a plain display session changed before the process stopped are put back.
         com.hayeco.flipspaces.spatial.PlainDisplaySession.restoreLeftOver(this)
         // 1.1.15: the GitHub update check at app start and every 12 hours, not only when Settings opens. Never on Play.

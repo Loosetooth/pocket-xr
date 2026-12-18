@@ -2,6 +2,17 @@
 
 Each release lists what changed for people using Pocket XR. Versions follow [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+- **Space shortcuts from other apps.** The Ctrl+Alt shortcuts only reach the Space while it has the keyboard. Another
+  app can now run them at any time by sending a broadcast, for example a key remapper such as Key Mapper (its Send
+  intent action, as a broadcast), Tasker, or `adb shell am broadcast -a com.hayeco.flipspaces.action.RECENTER`. The
+  actions are `com.hayeco.flipspaces.action.` followed by `RECENTER`, `ADJUST_ALL`, `ARRANGE`, `LAUNCHER`,
+  `CLOSE_WINDOW`, `PREVIOUS_WINDOW` or `NEXT_WINDOW`, and each does what its Ctrl+Alt shortcut does. They work while
+  the Space is open; otherwise they are ignored. Any app can send them, as they only do what the shortcuts do.
+
+Checked with unit tests and builds; not yet run on a phone with glasses.
+
 ## 1.6.99: Steadier PC screens and PC helper
 
 - **PC screens check the PC more carefully.** A paired PC is now accepted only with its own saved certificate.

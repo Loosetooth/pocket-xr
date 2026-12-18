@@ -42,7 +42,19 @@ enum class KeyShortcut(val keyCode: Int, val label: String, private val keyName:
     /** How the keys are written for people: "Ctrl+Alt+R", "Ctrl+Alt+Right". */
     val keys: String get() = "Ctrl+Alt+$keyName"
 
+    /**
+     * Unreleased (global shortcuts from a key remapper such as Key Mapper, whichever app has the keys): the broadcast
+     * that runs this shortcut from another app, "com.hayeco.flipspaces.action.RECENTER" and so on. People put these names in
+     * their remapper or Tasker, so KeyShortcutsTest pins them: a renamed shortcut must keep its broadcast.
+     */
+    val action: String get() = ACTION_PREFIX + name
+
     companion object {
+        const val ACTION_PREFIX = "com.hayeco.flipspaces.action."
+
+        /** The shortcut a broadcast's [action] runs ([KeyShortcut.action]), or null when it is none of them. */
+        fun forAction(action: String?): KeyShortcut? = entries.firstOrNull { it.action == action }
+
         /** The shortcut for a key's [keyCode] and [metaState], or null when it is a key for the app. */
         fun match(keyCode: Int, metaState: Int): KeyShortcut? {
             if (metaState and META_CTRL_ON == 0 || metaState and META_ALT_ON == 0) return null
